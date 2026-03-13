@@ -1,0 +1,1201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IB CS SL Paper 1 — Interactive Walkthrough</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f5f2ec;
+  --surface: #ffffff;
+  --card: #fefefe;
+  --border: #ddd8cf;
+  --border2: #c8c0b4;
+  --accent: #1a3a5c;
+  --accent2: #c0392b;
+  --accent3: #27764a;
+  --text: #2c2820;
+  --muted: #8a8278;
+  --tag-sys: #1a3a5c;
+  --tag-net: #27764a;
+  --tag-algo: #7d3a1f;
+  --tag-logic: #5c1a4a;
+  --tag-oop: #1a5c4a;
+  --correct: #27764a;
+  --wrong: #c0392b;
+  --mark-bg: #f0f6f2;
+  --mark-border: #27764a;
+  --code-bg: #1e1e2e;
+  --code-text: #cdd6f4;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 15px;
+  line-height: 1.75;
+  min-height: 100vh;
+}
+
+/* ── Grain overlay ── */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ── Header ── */
+header {
+  background: var(--accent);
+  color: #fff;
+  padding: 2rem 2.5rem 1.8rem;
+  position: sticky;
+  top: 0;
+  z-index: 200;
+  border-bottom: 3px solid var(--accent2);
+}
+.header-inner {
+  max-width: 900px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+}
+header h1 {
+  font-family: 'DM Serif Display', serif;
+  font-size: 1.9rem;
+  letter-spacing: 0.01em;
+  line-height: 1.1;
+  color: #fff;
+}
+header h1 em { color: #a8c4e0; font-style: italic; }
+.header-meta {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.68rem;
+  color: rgba(255,255,255,0.55);
+  text-align: right;
+  line-height: 1.9;
+}
+
+/* ── Progress ── */
+#prog-wrap {
+  height: 4px;
+  background: rgba(0,0,0,0.1);
+  position: sticky;
+  top: 81px;
+  z-index: 199;
+}
+#prog-bar {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent2), #e67e22);
+  width: 0%;
+  transition: width 0.5s ease;
+}
+
+/* ── Dashboard ── */
+#dashboard {
+  max-width: 900px;
+  margin: 2rem auto 0;
+  padding: 0 1.5rem;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1rem;
+  position: relative;
+  z-index: 1;
+}
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--border2);
+  padding: 1rem 1.2rem 0.9rem;
+  text-align: center;
+}
+.stat-card.s-correct { border-top-color: var(--correct); }
+.stat-card.s-wrong { border-top-color: var(--wrong); }
+.stat-card.s-pct { border-top-color: var(--accent); }
+.stat-val {
+  font-family: 'DM Serif Display', serif;
+  font-size: 2.6rem;
+  color: var(--accent);
+  line-height: 1;
+}
+.stat-label {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.63rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-top: 0.3rem;
+}
+
+/* ── Main container ── */
+.container {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem 6rem;
+  position: relative;
+  z-index: 1;
+}
+
+/* ── Section titles ── */
+.section-label {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: var(--muted);
+  margin: 2.5rem 0 1rem;
+  padding: 0.5rem 0;
+  border-top: 2px solid var(--accent);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.section-label strong {
+  font-family: 'DM Serif Display', serif;
+  font-size: 1.2rem;
+  color: var(--accent);
+  font-style: normal;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* ── Question cards ── */
+.qcard {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--border2);
+  margin-bottom: 1.2rem;
+  transition: border-left-color 0.25s;
+}
+.qcard.done-ok { border-left-color: var(--correct); }
+.qcard.done-rev { border-left-color: #e67e22; }
+
+.qcard-header {
+  padding: 1rem 1.3rem;
+  cursor: pointer;
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  user-select: none;
+}
+.qcard-header:hover { background: rgba(0,0,0,0.02); }
+
+.qnum {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--surface);
+  background: var(--accent);
+  padding: 0.2rem 0.55rem;
+  border-radius: 2px;
+  flex-shrink: 0;
+  margin-top: 0.1rem;
+}
+
+.qtitle {
+  flex: 1;
+  font-size: 0.94rem;
+  color: var(--text);
+}
+
+.qtags { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.35rem; }
+.tag {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.6rem;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  padding: 0.1rem 0.45rem;
+  border-radius: 2px;
+  border: 1px solid;
+}
+.tag-sys { color: var(--tag-sys); border-color: rgba(26,58,92,0.3); background: rgba(26,58,92,0.07); }
+.tag-net { color: var(--tag-net); border-color: rgba(39,118,74,0.3); background: rgba(39,118,74,0.07); }
+.tag-algo { color: var(--tag-algo); border-color: rgba(125,58,31,0.3); background: rgba(125,58,31,0.07); }
+.tag-logic { color: var(--tag-logic); border-color: rgba(92,26,74,0.3); background: rgba(92,26,74,0.07); }
+.tag-oop { color: var(--tag-oop); border-color: rgba(26,92,74,0.3); background: rgba(26,92,74,0.07); }
+.tag-sys2 { color: #5c4a1a; border-color: rgba(92,74,26,0.3); background: rgba(92,74,26,0.07); }
+
+.qmarks {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.7rem;
+  color: var(--muted);
+  white-space: nowrap;
+  flex-shrink: 0;
+  margin-top: 0.1rem;
+}
+.chevron {
+  font-size: 0.7rem;
+  color: var(--muted);
+  flex-shrink: 0;
+  margin-top: 0.2rem;
+  transition: transform 0.2s;
+}
+.qcard.open .chevron { transform: rotate(90deg); }
+
+.qcard-body {
+  display: none;
+  padding: 0 1.3rem 1.3rem;
+  border-top: 1px solid var(--border);
+}
+.qcard.open .qcard-body { display: block; }
+
+/* ── Parts ── */
+.part { margin-top: 1.2rem; padding-top: 1.2rem; border-top: 1px dashed var(--border); }
+.part:first-child { border-top: none; margin-top: 0; padding-top: 0; }
+
+.part-id {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.67rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--accent2);
+  margin-bottom: 0.4rem;
+}
+
+.part-q {
+  font-size: 0.94rem;
+  color: var(--text);
+  margin-bottom: 0.85rem;
+}
+.part-q code {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.85rem;
+  background: #eee;
+  padding: 0.1rem 0.35rem;
+  border-radius: 2px;
+}
+
+/* ── Code block ── */
+.code-block {
+  background: var(--code-bg);
+  color: var(--code-text);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.78rem;
+  line-height: 1.7;
+  padding: 1rem 1.2rem;
+  border-radius: 4px;
+  margin: 0.7rem 0;
+  overflow-x: auto;
+  white-space: pre;
+}
+
+/* ── Array table ── */
+.arr-table {
+  border-collapse: collapse;
+  margin: 0.7rem 0;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.82rem;
+}
+.arr-table th, .arr-table td {
+  border: 1px solid var(--border2);
+  padding: 0.3rem 0.7rem;
+  text-align: center;
+}
+.arr-table th {
+  background: var(--accent);
+  color: #fff;
+  font-weight: 500;
+}
+
+/* ── Trace table ── */
+.trace-wrap { overflow-x: auto; margin: 0.7rem 0; }
+.trace-table {
+  border-collapse: collapse;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.78rem;
+  min-width: 400px;
+}
+.trace-table th {
+  background: var(--accent);
+  color: #fff;
+  padding: 0.35rem 0.7rem;
+  text-align: center;
+  border: 1px solid rgba(255,255,255,0.2);
+}
+.trace-table td {
+  border: 1px solid var(--border2);
+  padding: 0.3rem 0.7rem;
+  text-align: center;
+}
+.trace-table tr:nth-child(even) td { background: rgba(0,0,0,0.02); }
+
+/* ── Textarea + reveal ── */
+textarea.ans {
+  width: 100%;
+  background: #fafaf8;
+  border: 1px solid var(--border2);
+  border-radius: 3px;
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 0.88rem;
+  padding: 0.65rem 0.9rem;
+  color: var(--text);
+  resize: vertical;
+  min-height: 75px;
+  outline: none;
+  transition: border-color 0.2s;
+  margin-bottom: 0.6rem;
+  display: block;
+}
+textarea.ans:focus { border-color: var(--accent); }
+
+.btn-reveal {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.05em;
+  padding: 0.45rem 1.1rem;
+  border: 1.5px solid var(--accent);
+  background: transparent;
+  color: var(--accent);
+  cursor: pointer;
+  border-radius: 2px;
+  transition: background 0.15s, color 0.15s;
+}
+.btn-reveal:hover { background: var(--accent); color: #fff; }
+.btn-reveal:disabled { opacity: 0.4; cursor: default; }
+
+/* ── Markscheme panel ── */
+.ms-panel {
+  display: none;
+  margin-top: 0.9rem;
+  background: var(--mark-bg);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--mark-border);
+  padding: 0.9rem 1.1rem;
+  animation: slideIn 0.2s ease;
+}
+.ms-panel.show { display: block; }
+.ms-label {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.63rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--correct);
+  margin-bottom: 0.55rem;
+  font-weight: 600;
+}
+.ms-point {
+  font-size: 0.89rem;
+  margin-bottom: 0.3rem;
+  padding-left: 1.2rem;
+  position: relative;
+}
+.ms-point::before {
+  content: '✓';
+  position: absolute;
+  left: 0;
+  color: var(--correct);
+  font-size: 0.75rem;
+  top: 0.15rem;
+}
+.ms-note {
+  margin-top: 0.55rem;
+  padding: 0.5rem 0.8rem;
+  background: rgba(0,0,0,0.04);
+  border-left: 2px solid var(--border2);
+  font-size: 0.83rem;
+  color: var(--muted);
+  font-style: italic;
+}
+.ms-code {
+  background: var(--code-bg);
+  color: var(--code-text);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.76rem;
+  line-height: 1.65;
+  padding: 0.8rem 1rem;
+  border-radius: 3px;
+  margin: 0.6rem 0;
+  white-space: pre;
+  overflow-x: auto;
+}
+
+/* ── Truth table ── */
+.truth-table {
+  border-collapse: collapse;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.82rem;
+  margin: 0.6rem 0;
+}
+.truth-table th {
+  background: var(--accent);
+  color: #fff;
+  padding: 0.3rem 0.8rem;
+  border: 1px solid rgba(255,255,255,0.2);
+  text-align: center;
+}
+.truth-table td {
+  border: 1px solid var(--border2);
+  padding: 0.3rem 0.8rem;
+  text-align: center;
+}
+.truth-table tr:nth-child(even) td { background: rgba(0,0,0,0.03); }
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(-5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Exam tip pill ── */
+.tip {
+  display: inline-block;
+  background: rgba(192,57,43,0.08);
+  border: 1px solid rgba(192,57,43,0.25);
+  color: var(--accent2);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.67rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 2px;
+  margin-bottom: 0.6rem;
+}
+
+@media (max-width: 600px) {
+  #dashboard { grid-template-columns: repeat(2, 1fr); }
+  header h1 { font-size: 1.4rem; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <h1>IB Computer Science SL<br><em>Paper 1 — Walkthrough</em></h1>
+    <div class="header-meta">
+      May 2023 · Standard Level<br>
+      70 marks · Section A + B<br>
+      1 hr 30 min
+    </div>
+  </div>
+</header>
+<div id="prog-wrap"><div id="prog-bar"></div></div>
+
+<div id="dashboard">
+  <div class="stat-card"><div class="stat-val" id="s-done">0</div><div class="stat-label">Revealed</div></div>
+  <div class="stat-card s-correct"><div class="stat-val" id="s-total" style="color:var(--correct)">0</div><div class="stat-label">Parts Done</div></div>
+  <div class="stat-card s-wrong"><div class="stat-val" id="s-marks" style="color:var(--accent2)">0</div><div class="stat-label">Marks Available</div></div>
+  <div class="stat-card s-pct"><div class="stat-val" id="s-pct">—</div><div class="stat-label">Coverage %</div></div>
+</div>
+
+<div class="container">
+
+<!-- ════════════════════════════════════ -->
+<!-- SECTION A -->
+<!-- ════════════════════════════════════ -->
+<div class="section-label"><strong>Section A</strong> <span>Q1–Q9 · 25 marks · Answer all</span></div>
+
+<!-- Q1 -->
+<div class="qcard" id="qc1">
+  <div class="qcard-header" onclick="tog('qc1')">
+    <span class="qnum">Q1</span>
+    <div class="qtitle">
+      Outline the function of a <strong>web browser</strong>.
+      <div class="qtags"><span class="tag tag-net">Networking</span><span class="tag tag-sys">Systems</span></div>
+    </div>
+    <span class="qmarks">[2]</span><span class="chevron">▶</span>
+  </div>
+  <div class="qcard-body">
+    <div class="part">
+      <textarea class="ans" placeholder="Two developed points on what a web browser does…"></textarea>
+      <button class="btn-reveal" onclick="rev(this, 2)">Reveal markscheme</button>
+      <div class="ms-panel">
+        <div class="ms-label">Markscheme — award [2 max]</div>
+        <div class="ms-point">A web browser is a software application that allows users to access / retrieve / display web pages / content from the internet / World Wide Web.</div>
+        <div class="ms-point">It interprets / renders HTML, CSS and JavaScript to display web content in a readable format.</div>
+        <div class="ms-point">It uses HTTP/HTTPS protocols to send requests to web servers and receive responses.</div>
+        <div class="ms-point">It can store cookies / cache web content to improve performance / personalise experience.</div>
+        <div class="ms-point">It supports navigation features such as bookmarks, history, back/forward buttons.</div>
+        <div class="ms-note">Award [1] for a basic statement, [1] for an extension/elaboration. "Allows you to view websites" alone = [1].</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Q2 -->
+<div class="qcard" id="qc2">
+  <div class="qcard-header" onclick="tog('qc2')">
+    <span class="qnum">Q2</span>
+    <div class="qtitle">
+      State the purpose of the <strong>Memory Address Register (MAR)</strong>.
+      <div class="qtags"><span class="tag tag-sys">Systems</span></div>
+    </div>
+    <span class="qmarks">[1]</span><span class="chevron">▶</span>
+  </div>
+  <div class="qcard-body">
+    <div class="part">
+      <textarea class="ans" placeholder="One clear statement about the MAR's role in the fetch-execute cycle…"></textarea>
+      <button class="btn-reveal" onclick="rev(this, 1)">Reveal markscheme</button>
+      <div class="ms-panel">
+        <div class="ms-label">Markscheme — award [1 max]</div>
+        <div class="ms-point">The MAR holds the <strong>memory address</strong> of the data / instruction that is to be fetched from, or written to, main memory (RAM).</div>
+        <div class="ms-note">The MAR is not the same as the MDR/MBR. The MAR holds the <em>address</em>; the MDR holds the <em>data</em>. A common confusion to avoid.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Q3 -->
+<div class="qcard" id="qc3">
+  <div class="qcard-header" onclick="tog('qc3')">
+    <span class="qnum">Q3</span>
+    <div class="qtitle">
+      Outline one reason for using <strong>Unicode</strong> to represent data.
+      <div class="qtags"><span class="tag tag-sys">Systems</span></div>
+    </div>
+    <span class="qmarks">[2]</span><span class="chevron">▶</span>
+  </div>
+  <div class="qcard-body">
+    <div class="part">
+      <textarea class="ans" placeholder="Identify a reason and extend it…"></textarea>
+      <button class="btn-reveal" onclick="rev(this, 2)">Reveal markscheme</button>
+      <div class="ms-panel">
+        <div class="ms-label">Markscheme — award [2 max] (1 for reason + 1 for extension)</div>
+        <div class="ms-point">Unicode can represent a far larger number of characters than ASCII (over 1 million code points vs 128/256);</div>
+        <div class="ms-point">…allowing characters from virtually all of the world's writing systems / languages / scripts (e.g. Chinese, Arabic, emoji) to be encoded.</div>
+        <div class="ms-point">Unicode provides a universal standard / consistent encoding;</div>
+        <div class="ms-point">…ensuring that text is displayed correctly across different platforms / operating systems / countries without compatibility issues.</div>
+        <div class="ms-note">ASCII can only represent 128 characters; extended ASCII 256. Unicode (UTF-8 most common) is backward-compatible with ASCII for the first 128 characters.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Q4 -->
+<div class="qcard" id="qc4">
+  <div class="qcard-header" onclick="tog('qc4')">
+    <span class="qnum">Q4</span>
+    <div class="qtitle">
+      RAM characteristics and Cache memory.
+      <div class="qtags"><span class="tag tag-sys">Systems</span></div>
+    </div>
+    <span class="qmarks">[4]</span><span class="chevron">▶</span>
+  </div>
+  <div class="qcard-body">
+
+    <div class="part">
+      <div class="part-id">Part (a) — [1 mark]</div>
+      <div class="part-q">Identify one characteristic of Random Access Memory (RAM).</div>
+      <textarea class="ans" placeholder="One property of RAM…"></textarea>
+      <button class="btn-reveal" onclick="rev(this, 1)">Reveal markscheme</button>
+      <div class="ms-panel">
+        <div class="ms-label">Markscheme — award [1 max]</div>
+        <div class="ms-point">RAM is <strong>volatile</strong> — data is lost when the power is turned off.</div>
+        <div class="ms-point">RAM is <strong>read/write</strong> — data can be both stored and retrieved.</div>
+        <div class="ms-point">RAM stores data / programs that are <strong>currently being used / processed</strong> by the CPU.</div>
+        <div class="ms-point">RAM has a <strong>large capacity</strong> relative to cache but is slower.</div>
+      </div>
+    </div>
+
+    <div class="part">
+      <div class="part-id">Part (b) — [3 marks]</div>
+      <div class="part-q">Explain the use of cache memory.</div>
+      <textarea class="ans" placeholder="What is cache, where does it sit, why is it used?"></textarea>
+      <button class="btn-reveal" onclick="rev(this, 3)">Reveal markscheme</button>
+      <div class="ms-panel">
+        <div class="ms-label">Markscheme — award [3 max]</div>
+        <div class="ms-point">Cache is a small, <strong>very fast</strong> memory located between the CPU and RAM / on or near the CPU chip.</div>
+        <div class="ms-point">It stores copies of the <strong>most frequently / recently accessed</strong> data and instructions from RAM.</div>
+        <div class="ms-point">When the CPU needs data it checks cache first (cache hit); if found it avoids the slower access time of RAM, <strong>speeding up processing</strong>.</div>
+        <div class="ms-point">Cache operates at speeds closer to CPU clock speed, reducing the <strong>bottleneck</strong> caused by slower RAM access (the memory-processor speed gap).</div>
+        <div class="ms-note">Levels: L1 cache is fastest/smallest (on CPU core), L2 is larger/slightly slower, L3 is shared across cores. IB SL just needs the general concept.</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Q5 -->
+<div class="qcard" id="qc5">
+  <div class="qcard-header" onclick="tog('qc5')">
+    <span class="qnum">Q5</span>
+    <div class="qtitle">
+      Construct a truth table for: <code>A NAND (B NOR C)</code>
+      <div class="qtags"><span class="tag tag-logic">Logic Gates</span></div>
+    </div>
+    <span class="qmarks">[4]</span><span class="chevron">▶</span>
+  </div>
+  <div class="qcard-body">
+    <div class="part">
+      <div class="part-q">
+        Recall: <code>NOR</code> = NOT(A OR B); <code>NAND</code> = NOT(A AND B).<br>
+        Strategy: evaluate the inner expression <code>B NOR C</code> first, then apply <code>A NAND (result)</code>.
+      </div>
+      <textarea class="ans" placeholder="Draw out columns: A, B, C, B NOR C, A NAND (B NOR C)…"></textarea>
+      <button class="btn-reveal" onclick="rev(this, 4)">Reveal markscheme</button>
+      <div class="ms-panel">
+        <div class="ms-label">Markscheme — award [4 max] (deduct 1 per incorrect row; max deduct 4)</div>
+        <table class="truth-table">
+          <tr><th>A</th><th>B</th><th>C</th><th>B NOR C</th><th>A NAND (B NOR C)</th></tr>
+          <tr><td>0</td><td>0</td><td>0</td><td>1</td><td>1</td></tr>
+          <tr><td>0</td><td>0</td><td>1</td><td>0</td><td>1</td></tr>
+          <tr><td>0</td><td>1</td><td>0</td><td>0</td><td>1</td></tr>
+          <tr><td>0</td><td>1</td><td>1</td><td>0</td><td>1</td></tr>
+          <tr><td>1</td><td>0</td><td>0</td><td>1</td><td>0</td></tr>
+          <tr><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td></tr>
+          <tr><td>1</td><td>1</td><td>0</td><td>0</td><td>1</td></tr>
+          <tr><td>1</td><td>1</td><td>1</td><td>0</td><td>1</td></tr>
+        </table>
+        <div class="ms-note">Working: B NOR C = 1 only when both B=0 AND C=0. NAND output = 0 only when both inputs are 1 → only when A=1 AND B=0 AND C=0.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Q6 -->
+<div class="qcard" id="qc6">
+  <div class="qcard-header" onclick="tog('qc6')">
+    <span class="qnum">Q6</span>
+    <div class="qtitle">
+      Outline what is meant by a <strong>collection</strong>.
+      <div class="qtags"><span class="tag tag-oop">Data Structures</span></div>
+    </div>
+    <span class="qmarks">[2]</span><span class="chevron">▶</span>
+  </div>
+  <div class="qcard-body">
+    <div class="part">
+      <textarea class="ans" placeholder="What is a collection, and what distinguishes it from an array?"></textarea>
+      <button class="btn-reveal" onclick="rev(this, 2)">Reveal markscheme</button>
+      <div class="ms-panel">
+        <div class="ms-label">Markscheme — award [2 max]</div>
+        <div class="ms-point">A collection is a dynamic / flexible data structure that stores a group of related items / objects.</div>
+        <div class="ms-point">It is accessed sequentially using methods such as <code>addItem()</code>, <code>getNext()</code>, <code>hasNext()</code>, <code>resetNext()</code>, <code>isEmpty()</code>.</div>
+        <div class="ms-point">Unlike arrays, data cannot be inserted at / accessed by a specific index — it is traversed using an internal pointer.</div>
+        <div class="ms-point">The size of a collection can grow dynamically (items can be added without specifying a fixed size).</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Q7 -->
+<div class="qcard" id="qc7">
+  <div class="qcard-header" onclick="tog('qc7')">
+    <span class="qnum">Q7</span>
+    <div class="qtitle">
+      Identify two layers in the <strong>OSI seven-layer model</strong>.
+      <div class="qtags"><span class="tag tag-net">Networking</span></div>
+    </div>
+    <span class="qmarks">[2]</span><span class="chevron">▶</span>
+  </div>
+  <div class="qcard-body">
+    <div class="part">
+      <textarea class="ans" placeholder="Name any two of the seven layers…"></textarea>
+      <button class="btn-reveal" onclick="rev(this, 2)">Reveal markscheme</button>
+      <div class="ms-panel">
+        <div class="ms-label">Markscheme — award [1] per correct layer, [2 max]</div>
+        <div class="ms-point">Physical Layer (Layer 1)</div>
+        <div class="ms-point">Data Link Layer (Layer 2)</div>
+        <div class="ms-point">Network Layer (Layer 3)</div>
+        <div class="ms-point">Transport Layer (Layer 4)</div>
+        <div class="ms-point">Session Layer (Layer 5)</div>
+        <div class="ms-point">Presentation Layer (Layer 6)</div>
+        <div class="ms-point">Application Layer (Layer 7)</div>
+        <div class="ms-note">Mnemonic: <strong>P</strong>lease <strong>D</strong>o <strong>N</strong>ot <strong>T</strong>hrow <strong>S</strong>ausage <strong>P</strong>izza <strong>A</strong>way (bottom to top).</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Q8 -->
+<div class="qcard" id="qc8">
+  <div class="qcard-header" onclick="tog('qc8')">
+    <span class="qnum">Q8</span>
+    <div class="qtitle">
+      Trace table and algorithm analysis.
+      <div class="qtags"><span class="tag tag-algo">Algorithms</span></div>
+    </div>
+    <span class="qmarks">[6]</span><span class="chevron">▶</span>
+  </div>
+  <div class="qcard-body">
+
+    <div class="part">
+      <div class="part-q">Given the integer array DATA and the algorithm below:</div>
+      <table class="arr-table">
+        <tr><th>DATA</th><th>[0]</th><th>[1]</th><th>[2]</th><th>[3]</th><th>[4]</th><th>[5]</th></tr>
+        <tr><td></td><td>7</td><td>21</td><td>5</td><td>19</td><td>6</td><td>2</td></tr>
+      </table>
+      <div class="code-block">K = 5
+A = 1
+B = 0
+while K >= 0
+    if DATA[K] mod 2 &lt; 1
+        then
+            A = A * DATA[K]
+        else
+            B = B + 1
+    end if
+    K = K - 1
+end while
+output(A)
+output(B)</div>
+    </div>
+
+    <div class="part">
+      <div class="part-id">Part (a) — [4 marks]</div>
+      <div class="part-q">Construct a trace table for this algorithm.</div>
+      <textarea class="ans" placeholder="Columns: K, DATA[K], DATA[K] mod 2, condition true/false, A, B…"></textarea>
+      <button class="btn-reveal" onclick="rev(this, 4)">Reveal markscheme</button>
+      <div class="ms-panel">
+        <div class="ms-label">Markscheme — award [4 max] (1 per correct 2 rows roughly)</div>
+        <div class="trace-wrap">
+          <table class="trace-table">
+            <tr><th>K</th><th>DATA[K]</th><th>mod 2</th><th>A</th><th>B</th></tr>
+            <tr><td>—</td><td>—</td><td>—</td><td>1</td><td>0</td></tr>
+            <tr><td>5</td><td>2</td><td>0 (even)</td><td>1×2 = 2</td><td>0</td></tr>
+            <tr><td>4</td><td>6</td><td>0 (even)</td><td>2×6 = 12</td><td>0</td></tr>
+            <tr><td>3</td><td>19</td><td>1 (odd)</td><td>12</td><td>1</td></tr>
+            <tr><td>2</td><td>5</td><td>1 (odd)</td><td>12</td><td>2</td></tr>
+            <tr><td>1</td><td>21</td><td>1 (odd)</td><td>12</td><td>3</td></tr>
+            <tr><td>0</td><td>7</td><td>1 (odd)</td><td>12</td><td>4</td></tr>
+            <tr><td>-1</td><td colspan="2">loop ends</td><td><strong>12</strong></td><td><strong>4</strong></td></tr>
+          </table>
+        </div>
+        <div class="ms-note">Output: A = 12, B = 4. Condition <code>mod 2 &lt; 1</code> is true when remainder is 0 (even numbers). K starts at 5 and decrements, so array is traversed in reverse.</div>
+      </div>
+    </div>
+
+    <div class="part">
+      <div class="part-id">Part (b) — [2 marks]</div>
+      <div class="part-q">Deduce the purpose of this algorithm.</div>
+      <textarea class="ans" placeholder="What does A represent? What does B represent?"></textarea>
+      <button class="btn-reveal" onclick="rev(this, 2)">Reveal markscheme</button>
+      <div class="ms-panel">
+        <div class="ms-label">Markscheme — award [2 max]</div>
+        <div class="ms-point">The algorithm calculates the <strong>product of all even numbers</strong> in the array (output A = 2 × 6 = 12).</div>
+        <div class="ms-point">It also <strong>counts the number of odd numbers</strong> in the array (output B = 4, since 7, 21, 5, 19 are odd).</div>
+        <div class="ms-note">Full credit requires identifying both A (product of evens) and B (count of odds). Each is worth [1].</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Q9 -->
+<div class="qcard" id="qc9">
+  <div class="qcard-header" onclick="tog('qc9')">
+    <span class="qnum">Q9</span>
+    <div class="qtitle">
+      Outline what is meant by <strong>abstraction</strong>.
+      <div class="qtags"><span class="tag tag-algo">Computational Thinking</span></div>
+    </div>
+    <span class="qmarks">[2]</span><span class="chevron">▶</span>
+  </div>
+  <div class="qcard-body">
+    <div class="part">
+      <textarea class="ans" placeholder="What does abstraction mean in computing? Give an example or extension…"></textarea>
+      <button class="btn-reveal" onclick="rev(this, 2)">Reveal markscheme</button>
+      <div class="ms-panel">
+        <div class="ms-label">Markscheme — award [2 max]</div>
+        <div class="ms-point">Abstraction is the process of <strong>removing / hiding unnecessary details</strong> while retaining the information relevant to the problem.</div>
+        <div class="ms-point">It allows a complex system to be represented in a simplified way / model, making it easier to understand, design, or solve problems.</div>
+        <div class="ms-point">Example: a map is an abstraction of a geographical area — it omits irrelevant details (every blade of grass) and retains useful information (roads, cities).</div>
+        <div class="ms-point">In programming, abstraction allows users to use methods/classes without needing to know how they work internally (e.g. using <code>sort()</code> without implementing the algorithm).</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════ -->
+<!-- SECTION B -->
+<!-- ════════════════════════════════════ -->
+<div class="section-label"><strong>Section B</strong> <span>Q10–Q12 · 45 marks · Answer all</span></div>
+
+<!-- Q10 -->
+<div class="qcard" id="qc10">
+  <div class="qcard-header" onclick="tog('qc10')">
+    <span class="qnum">Q10</span>
+    <div class="qtitle">
+      Legacy systems, end users, data migration and implementation methods.
+      <div class="qtags"><span class="tag tag-sys2">Systems Design</span></div>
+    </div>
+    <span class="qmarks">[13]</span><span class="chevron">▶</span>
+  </div>
+  <div class="qcard-body">
+
+    <div class="part">
+      <div class="part-q"><em>An organisation needs to improve its legacy systems with a large number of end users.</em></div>
+    </div>
+
+    <div class="part">
+      <div class="part-id">Part (a) — [2 marks]</div>
+      <div class="part-q">Identify two issues concerning the roles of end users that must be considered in relation to the new system.</div>
+      <textarea class="ans" placeholder="Think: what roles do end users play, and what problems can arise?"></textarea>
+      <button class="btn-reveal" onclick="rev(this, 2)">Reveal markscheme</button>
+      <div class="ms-panel">
+        <div class="ms-label">Markscheme — award [1] per issue, [2 max]</div>
+        <div class="ms-point">End users must be <strong>consulted / involved</strong> in the design process to ensure the system meets their needs / requirements.</div>
+        <div class="ms-point">End users' <strong>current skill levels</strong> must be assessed to plan appropriate training for the new system.</div>
+        <div class="ms-point"><strong>Resistance to change</strong> from end users may hinder adoption of the new system.</div>
+        <div class="ms-point">End users' <strong>current roles and responsibilities</strong> may need to change with the new system — job redesign may be needed.</div>
+        <div class="ms-point">End users may have <strong>different levels of access / permissions</strong> to different parts of the system — this must be defined and implemented.</div>
+      </div>
+    </div>
+
+    <div class="part">
+      <div class="part-id">Part (b) — [2 marks]</div>
+      <div class="part-q">Outline the meaning of the term "legacy system".</div>
+      <textarea class="ans" placeholder="Define it and give the key implication…"></textarea>
+      <button class="btn-reveal" onclick="rev(this, 2)">Reveal markscheme</button>
+      <div class="ms-panel">
+        <div class="ms-label">Markscheme — award [2 max]</div>
+        <div class="ms-point">A legacy system is an <strong>old / outdated</strong> computer system, software or technology that is still in use within an organisation.</div>
+        <div class="ms-point">Despite being obsolete, it continues to be used because replacing it is costly / disruptive / complex, or because it still performs its original function adequately.</div>
+        <div class="ms-point">Legacy systems may be difficult to maintain / integrate with modern systems and may pose security risks.</div>
+      </div>
+    </div>
+
+    <div class="part">
+      <div class="part-id">Part (c) — [1 mark]</div>
+      <div class="part-q">Identify one method of gathering requirements from end users.</div>
+      <textarea class="ans" placeholder="One method only…"></textarea>
+      <button class="btn-reveal" onclick="rev(this, 1)">Reveal markscheme</button>
+      <div class="ms-panel">
+        <div class="ms-label">Markscheme — award [1 max]</div>
+        <div class="ms-point">Interviews / questionnaires / surveys</div>
+        <div class="ms-point">Observation (watching how users interact with the current system)</div>
+        <div class="ms-point">Focus groups / workshops</div>
+        <div class="ms-point">Analysis of existing documentation / current system usage logs</div>
+        <div class="ms-point">Prototyping (showing users a prototype and collecting feedback)</div>
+      </div>
+    </div>
+
+    <div class="part">
+      <div class="part-id">Part (d) — [3 marks]</div>
+      <div class="part-q">Explain one problem that may occur during data migration.</div>
+      <textarea class="ans" placeholder="Name a specific problem and explain the consequences/cause…"></textarea>
+      <button class="btn-reveal" onclick="rev(this, 3)">Reveal markscheme</button>
+      <div class="ms-panel">
+        <div class="ms-label">Markscheme — award [3 max] (1 for problem + 2 for explanation)</div>
+        <div class="ms-point"><strong>Data incompatibility / format mismatch</strong> — data from the old system may be stored in a format that the new system cannot read or process correctly;</div>
+        <div class="ms-point">…leading to data corruption, loss, or the need for expensive data transformation / cleaning processes;</div>
+        <div class="ms-point">…which could cause incorrect results or system failures if not resolved before going live.</div>
+        <div class="ms-point">Alternatively: <strong>data loss</strong> — some data may be accidentally deleted or not transferred during migration, resulting in gaps in records / business continuity issues.</div>
+        <div class="ms-point">Alternatively: <strong>data duplication</strong> — records may be duplicated during migration, requiring manual cleaning and causing confusion.</div>
+      </div>
+    </div>
+
+    <div class="part">
+      <div class="part-id">Part (e) — [3 marks]</div>
+      <div class="part-q">Explain one advantage of using parallel running instead of a direct changeover.</div>
+      <textarea class="ans" placeholder="What is parallel running? What advantage does it give over direct changeover?"></textarea>
+      <button class="btn-reveal" onclick="rev(this, 3)">Reveal markscheme</button>
+      <div class="ms-panel">
+        <div class="ms-label">Markscheme — award [3 max]</div>
+        <div class="ms-point"><strong>Parallel running</strong> = both old and new systems are run simultaneously for a period, processing the same data.</div>
+        <div class="ms-point">The key advantage is <strong>reduced risk</strong>: if the new system fails or produces incorrect results, the old system is still running and can be used as a fallback, avoiding disruption to business operations.</div>
+        <div class="ms-point">Outputs from both systems can be <strong>compared and verified</strong>, building confidence in the new system before the old one is decommissioned.</div>
+        <div class="ms-note">Direct changeover (big bang) switches immediately — lower cost but higher risk. Parallel running is safer but expensive (double resources needed).</div>
+      </div>
+    </div>
+
+    <div class="part">
+      <div class="part-id">Part (f)(i) — [1 mark]</div>
+      <div class="part-q">Identify one method of training for end users.</div>
+      <textarea class="ans" placeholder=""></textarea>
+      <button class="btn-reveal" onclick="rev(this, 1)">Reveal markscheme</button>
+      <div class="ms-panel">
+        <div class="ms-label">Markscheme — award [1 max]</div>
+        <div class="ms-point">Self-instruction / online tutorials / e-learning</div>
+        <div class="ms-point">Instructor-led / classroom / face-to-face training</div>
+        <div class="ms-point">On-the-job training / shadowing</div>
+        <div class="ms-point">Workshops / seminars</div>
+      </div>
+    </div>
+
+    <div class="part">
+      <div class="part-id">Part (f)(ii) — [3 marks]</div>
+      <div class="part-q">Evaluate the advantages and disadvantages for the end user of the training method you identified in (f)(i).</div>
+      <textarea class="ans" placeholder="At least one advantage and one disadvantage, linked to the method you named…"></textarea>
+      <button class="btn-reveal" onclick="rev(this, 3)">Reveal markscheme</button>
+      <div class="ms-panel">
+        <div class="ms-label">Markscheme — award [3 max] (must include both advantage and disadvantage)</div>
+        <div class="ms-point"><strong>Self-instruction — Advantage:</strong> Users can learn at their own pace / in their own time; no need to travel; available 24/7; cost-effective.</div>
+        <div class="ms-point"><strong>Self-instruction — Disadvantage:</strong> No live support if users get stuck; may lack motivation without a structured environment; some users may struggle without guidance.</div>
+        <div class="ms-point"><strong>Instructor-led — Advantage:</strong> Direct interaction allows immediate questions to be answered; structured environment; social learning.</div>
+        <div class="ms-point"><strong>Instructor-led — Disadvantage:</strong> Fixed schedule may not suit all users; higher cost; may not cover all individual user needs.</div>
+        <div class="ms-note">The evaluation must be linked to the method chosen in (f)(i). Award marks for any valid method with appropriate advantages/disadvantages.</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Q11 -->
+<div class="qcard" id="qc11">
+  <div class="qcard-header" onclick="tog('qc11')">
+    <span class="qnum">Q11</span>
+    <div class="qtitle">
+      VPNs, data transmission, encryption, firewalls, and working from home.
+      <div class="qtags"><span class="tag tag-net">Networking</span><span class="tag tag-sys2">Security</span></div>
+    </div>
+    <span class="qmarks">[15]</span><span class="chevron">▶</span>
+  </div>
+  <div class="qcard-body">
+
+    <div class="part">
+      <div class="part-id">Part (a) — [2 marks]</div>
+      <div class="part-q">State two technologies required to provide a Virtual Private Network (VPN).</div>
+      <textarea class="ans" placeholder="Two specific technologies…"></textarea>
+      <button class="btn-reveal" onclick="rev(this, 2)">Reveal markscheme</button>
+      <div class="ms-panel">
+        <div class="ms-label">Markscheme — award [1] per technology, [2 max]</div>
+        <div class="ms-point">Encryption (to secure data in transit)</div>
+        <div class="ms-point">Tunnelling protocol (e.g. PPTP, L2TP, IPSec, OpenVPN)</div>
+        <div class="ms-point">Authentication (username/password, certificates, two-factor)</div>
+        <div class="ms-point">Internet connection / broadband</div>
+        <div class="ms-point">VPN client software / VPN server</div>
+      </div>
+    </div>
+
+    <div class="part">
+      <div class="part-id">Part (b) — [2 marks]</div>
+      <div class="part-q">Identify two factors that may affect the speed of data transmission.</div>
+      <textarea class="ans" placeholder="Two factors…"></textarea>
+      <button class="btn-reveal" onclick="rev(this, 2)">Reveal markscheme</button>
+      <div class="ms-panel">
+        <div class="ms-label">Markscheme — award [1] per factor, [2 max]</div>
+        <div class="ms-point">Bandwidth of the network / connection type (fibre vs copper vs wireless)</div>
+        <div class="ms-point">Network congestion / number of users on the network</div>
+        <div class="ms-point">Distance / physical distance between sender and receiver</div>
+        <div class="ms-point">Type of transmission medium (wired vs wireless)</div>
+        <div class="ms-point">Interference / noise on the transmission medium</div>
+        <div class="ms-point">Hardware limitations (router speed, NIC speed)</div>
+      </div>
+    </div>
+
+    <div class="part">
+      <div class="part-id">Part (c) — [3 marks]</div>
+      <div class="part-q">Explain why data compression would be used when data is transmitted.</div>
+      <textarea class="ans" placeholder="What does compression do, and what are the benefits for transmission?"></textarea>
+      <button class="btn-reveal" onclick="rev(this, 3)">Reveal markscheme</button>
+      <div class="ms-panel">
+        <div class="ms-label">Markscheme — award [3 max]</div>
+        <div class="ms-point">Data compression <strong>reduces the file / data size</strong> by removing redundant or unnecessary data (lossless) or approximating data (lossy).</div>
+        <div class="ms-point">Smaller file size means <strong>less data</strong> needs to be transmitted, so transmission is <strong>faster</strong> and uses less bandwidth.</div>
+        <div class="ms-point">Compressed data also uses <strong>less storage space</strong> at the destination and can reduce costs where bandwidth is charged per GB.</div>
+        <div class="ms-note">Lossless: exact original restored (ZIP, PNG). Lossy: some data permanently removed (MP3, JPEG). Choice depends on whether exact reproduction is needed.</div>
+      </div>
+    </div>
+
+    <div class="part">
+      <div class="part-id">Part (d) — [2 marks]</div>
+      <div class="part-q">Outline how encryption is used to protect data.</div>
+      <textarea class="ans" placeholder="What does encryption do, step by step?"></textarea>
+      <button class="btn-reveal" onclick="rev(this, 2)">Reveal markscheme</button>
+      <div class="ms-panel">
+        <div class="ms-label">Markscheme — award [2 max]</div>
+        <div class="ms-point">Encryption converts plaintext data into ciphertext using an <strong>encryption algorithm and a key</strong>.</div>
+        <div class="ms-point">Even if the data is intercepted during transmission, it cannot be read / understood without the correct <strong>decryption key</strong>.</div>
+        <div class="ms-point">The recipient uses a key to <strong>decrypt</strong> the ciphertext back into readable plaintext.</div>
+      </div>
+    </div>
+
+    <div class="part">
+      <div class="part-id">Part (e) — [2 marks]</div>
+      <div class="part-q">Describe the role of a firewall.</div>
+      <textarea class="ans" placeholder="What does a firewall do, and where does it sit?"></textarea>
+      <button class="btn-reveal" onclick="rev(this, 2)">Reveal markscheme</button>
+      <div class="ms-panel">
+        <div class="ms-label">Markscheme — award [2 max]</div>
+        <div class="ms-point">A firewall monitors and <strong>filters incoming and outgoing network traffic</strong> based on predefined security rules.</div>
+        <div class="ms-point">It acts as a <strong>barrier</strong> between a trusted internal network and untrusted external networks (e.g. the internet), blocking unauthorised access / malicious traffic.</div>
+        <div class="ms-point">It can be hardware-based, software-based, or both, and can block specific ports, IP addresses, or protocols.</div>
+      </div>
+    </div>
+
+    <div class="part">
+      <div class="part-id">Part (f) — [4 marks]</div>
+      <div class="part-q">Discuss the social impacts of increased working from home on employees.</div>
+      <div class="tip">⚑ DISCUSS question — must address both positive AND negative impacts for full marks</div>
+      <textarea class="ans" placeholder="Positives and negatives of WFH on employees' social lives, wellbeing, relationships…"></textarea>
+      <button class="btn-reveal" onclick="rev(this, 4)">Reveal markscheme</button>
+      <div class="ms-panel">
+        <div class="ms-label">Markscheme — award [4 max] (must include both positive and negative)</div>
+        <div class="ms-point"><strong>Positive:</strong> Improved work-life balance — time saved commuting can be spent with family / on hobbies.</div>
+        <div class="ms-point"><strong>Positive:</strong> Greater flexibility in working hours may reduce stress and improve mental wellbeing.</div>
+        <div class="ms-point"><strong>Positive:</strong> Reduced commuting costs / time.</div>
+        <div class="ms-point"><strong>Negative:</strong> Social isolation — employees miss informal social interaction with colleagues, which can harm mental health.</div>
+        <div class="ms-point"><strong>Negative:</strong> Blurred work/home boundary — difficulty "switching off"; employers may expect longer hours since commuting time is saved.</div>
+        <div class="ms-point"><strong>Negative:</strong> Reduced collaboration and teamwork; communication relies on digital tools which may be less effective.</div>
+        <div class="ms-note">For [4], expect at least 2 positive + 2 negative points, each developed. A one-sided answer caps at [2].</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Q12 -->
+<div class="qcard" id="qc12">
+  <div class="qcard-header" onclick="tog('qc12')">
+    <span class="qnum">Q12</span>
+    <div class="qtitle">
+      Arrays, searching, pseudocode and bubble sort. (Student room bill payments.)
+      <div class="qtags"><span class="tag tag-algo">Algorithms</span><span class="tag tag-oop">Data Structures</span></div>
+    </div>
+    <span class="qmarks">[15]</span><span class="chevron">▶</span>
+  </div>
+  <div class="qcard-body">
+
+    <div class="part">
+      <div class="part-q">
+        There are 1000 rooms numbered 1–1000. Room numbers of students who have paid their May bill are stored in:
+      </div>
+      <table class="arr-table">
+        <tr><th>ROOMNUMS</th><th>[0]</th><th>[1]</th><th>[2]</th><th>[3]</th><th>[4]</th><th>[5]</th><th>[6]</th><th>[7]</th><th>[8]</th><th>[9]</th></tr>
+        <tr><td></td><td>2</td><td>216</td><td>15</td><td>109</td><td>156</td><td>120</td><td>93</td><td>18</td><td>21</td><td>56</td></tr>
+      </table>
+    </div>
+
+    <div class="part">
+      <div class="part-id">Part (a) — [2 marks]</div>
+      <div class="part-q">State two characteristics of a linear array.</div>
+      <textarea class="ans" placeholder="Two properties of arrays (not collections or lists)…"></textarea>
+      <button class="btn-reveal" onclick="rev(this, 2)">Reveal markscheme</button>
+      <div class="ms-panel">
+        <div class="ms-label">Markscheme — award [1] per characteristic, [2 max]</div>
+        <div class="ms-point">Elements are stored in <strong>contiguous / adjacent</strong> memory locations.</div>
+        <div class="ms-point">Each element is accessed using an <strong>index</strong> (0-based or 1-based).</div>
+        <div class="ms-point">All elements in an array must be of the <strong>same data type</strong>.</div>
+        <div class="ms-point">The size of an array is <strong>fixed</strong> at the time of declaration (static size).</div>
+        <div class="ms-point">Random access — any element can be directly accessed in O(1) time using its index.</div>
+      </div>
+    </div>
+
+    <div class="part">
+      <div class="part-id">Part (b) — [2 marks]</div>
+      <div class="part-q">Identify two types of searching algorithm.</div>
+      <textarea class="ans" placeholder="Name two — you may know more than two!"></textarea>
+      <button class="btn-reveal" onclick="rev(this, 2)">Reveal markscheme</button>
+      <div class="ms-panel">
+        <div class="ms-label">Markscheme — award [1] per type, [2 max]</div>
+        <div class="ms-point">Linear / Sequential search</div>
+        <div class="ms-point">Binary search</div>
+        <div class="ms-note">IB SL syllabus specifies these two. Binary search requires a sorted array; linear search works on unsorted. The ROOMNUMS array above is unsorted, so only linear search applies directly.</div>
+      </div>
+    </div>
+
+    <div class="part">
+      <div class="part-id">Part (c) — [5 marks]</div>
+      <div class="part-q">Construct an algorithm in pseudocode for the sub-program <code>check(ROOMNUMS)</code> that inputs a room number X, searches the array, and outputs an appropriate message.</div>
+      <textarea class="ans" style="min-height:160px;" placeholder="sub-program check(ROOMNUMS)&#10;  input X&#10;  // search loop&#10;  // output found / not found&#10;end sub-program"></textarea>
+      <button class="btn-reveal" onclick="rev(this, 5)">Reveal markscheme</button>
+      <div class="ms-panel">
+        <div class="ms-label">Markscheme — award [5 max]</div>
+        <div class="ms-point">Accept input of X inside the sub-program.</div>
+        <div class="ms-point">Use a flag or found variable initialised appropriately before the loop.</div>
+        <div class="ms-point">Correct loop structure iterating through all elements of ROOMNUMS.</div>
+        <div class="ms-point">Correct comparison: <code>if ROOMNUMS[I] = X</code>.</div>
+        <div class="ms-point">Correct output for both found and not-found cases.</div>
+        <div class="ms-code">sub-program check(ROOMNUMS)
+  input X
+  FOUND = false
+  loop I from 0 to 9
+    if ROOMNUMS[I] = X then
+      FOUND = true
+    end if
+  end loop
+  if FOUND = true then
+    output "The student in room " + X + " has paid the bill"
+  else
+    output "The student in room " + X + " has not paid the bill yet"
+  end if
+end sub-program</div>
+        <div class="ms-note">Alternatively, a loop that exits early on finding X is acceptable. The array has 10 elements (indices 0–9).</div>
+      </div>
+    </div>
+
+    <div class="part">
+      <div class="part-id">Part (d) — [6 marks]</div>
+      <div class="part-q">Construct an algorithm in pseudocode to sort the ROOMNUMS array in <strong>descending order</strong> using the <strong>bubble sort</strong> algorithm.</div>
+      <div class="tip">⚑ Descending order — swap when left element is LESS than right (opposite of ascending)</div>
+      <textarea class="ans" style="min-height:180px;" placeholder="Nested loops, compare adjacent elements, swap if out of order (descending)…"></textarea>
+      <button class="btn-reveal" onclick="rev(this, 6)">Reveal markscheme</button>
+      <div class="ms-panel">
+        <div class="ms-label">Markscheme — award [6 max]</div>
+        <div class="ms-point">Outer loop structure (controls number of passes).</div>
+        <div class="ms-point">Inner loop with correct bounds comparing adjacent elements.</div>
+        <div class="ms-point">Correct descending comparison: <code>ROOMNUMS[I] &lt; ROOMNUMS[I+1]</code> triggers swap.</div>
+        <div class="ms-point">Three-variable swap using a temporary variable.</div>
+        <div class="ms-point">Optional: flag to stop early if no swaps made (efficiency improvement).</div>
+        <div class="ms-point">Array correctly modified in-place.</div>
+        <div class="ms-code">// With flag (efficient version)
+SWAP = true
+loop while SWAP = true
+  SWAP = false
+  loop I from 0 to 8
+    if ROOMNUMS[I] &lt; ROOMNUMS[I + 1] then
+      TEMP = ROOMNUMS[I]
+      ROOMNUMS[I] = ROOMNUMS[I + 1]
+      ROOMNUMS[I + 1] = TEMP
+      SWAP = true
+    end if
+  end loop
+end loop</div>
+        <div class="ms-code">// Without flag (simpler version — also acceptable)
+loop J from 0 to 8
+  loop I from 0 to 8 - J - 1  // or 0 to 8
+    if ROOMNUMS[I] &lt; ROOMNUMS[I + 1] then
+      TEMP = ROOMNUMS[I]
+      ROOMNUMS[I] = ROOMNUMS[I + 1]
+      ROOMNUMS[I + 1] = TEMP
+    end if
+  end loop
+end loop</div>
+        <div class="ms-note">Key difference from ascending: the condition is <code>&lt;</code> not <code>&gt;</code>. The array has 10 elements so the inner loop goes 0 to 8 (comparing [I] with [I+1]). Do not use break to exit — use a flag.</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+</div><!-- /container -->
+
+<script>
+// ── State ──
+let revealed = 0;
+let marksRevealed = 0;
+let totalParts = 0;
+
+// Count total mark-yielding parts on load
+window.addEventListener('load', () => {
+  totalParts = document.querySelectorAll('.btn-reveal').length;
+  document.getElementById('s-marks').textContent = '70';
+  updateDash();
+  if (window.renderMathInElement) {
+    renderMathInElement(document.body);
+  }
+});
+
+function tog(id) {
+  const c = document.getElementById(id);
+  c.classList.toggle('open');
+}
+
+function rev(btn, marks) {
+  const ms = btn.nextElementSibling;
+  ms.classList.add('show');
+  btn.disabled = true;
+  btn.style.opacity = '0.35';
+  revealed++;
+  marksRevealed += marks;
+  // Mark card as done
+  const card = btn.closest('.qcard');
+  if (!card.classList.contains('done-ok')) card.classList.add('done-rev');
+  updateDash();
+}
+
+function updateDash() {
+  document.getElementById('s-done').textContent = revealed;
+  document.getElementById('s-total').textContent = totalParts;
+  const pct = totalParts ? Math.round(revealed / totalParts * 100) : 0;
+  document.getElementById('s-pct').textContent = revealed ? pct + '%' : '—';
+  document.getElementById('prog-bar').style.width = pct + '%';
+}
+</script>
+</body>
+</html>
